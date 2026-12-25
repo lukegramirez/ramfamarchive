@@ -178,7 +178,7 @@ footer {
 .sticker-foco { background: #1f5d3a; color: #f4d35e; transform: rotate(-3deg); }
 .stickers { align-items: flex-end; }
 .sticker-img { height: 46px; width: auto; margin-bottom: -4px; background: #fff; padding: 3px; border-radius: 9px; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
-.sticker-img-a { transform: rotate(4deg); }
+.sticker-img-a { height: 74px; padding: 0; background: none; box-shadow: none; border-radius: 0; clip-path: circle(36.5%); margin: 0 -11px -14px -12px; transform: rotate(4deg); }
 .sticker-img-b { transform: rotate(-5deg); }
 .badge { font-style: italic; font-weight: 800; font-stretch: 112%; letter-spacing: .14em; font-size: .78rem; color: #b9bac4; text-transform: uppercase; }
 .tv-lights { display: flex; align-items: center; gap: 8px; }
@@ -415,7 +415,7 @@ footer {
   transition: filter .5s;
 }
 .room.dim .poster { filter: brightness(.38); }
-.poster.poster--img { padding: 0; border: 0; outline: 0; background: none; }
+.poster.poster--img { padding: 0; border: 0; outline: 0; background: none; width: 156px; margin-bottom: 40px; }
 .poster--img img { display: block; width: 100%; height: auto; }
 .poster--img .tack { z-index: 1; }
 .tack { position: absolute; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #b9bac4 40%, #55565e); box-shadow: 0 2px 2px rgba(0,0,0,.5); }
@@ -572,6 +572,7 @@ footer {
   .sticker { font-size: .46rem; padding: 4px 6px 3px; gap: 3px; }
   .sticker svg { font-size: 9px; }
   .sticker-img { height: 30px; margin-bottom: -2px; }
+  .sticker-img-a { height: 48px; margin: 0 -7px -9px -8px; }
   .cabinet { padding: 0 8px 10px; }
   .cabinet-top { margin: 0 -12px; }
   .cubby { padding: 8px; }
