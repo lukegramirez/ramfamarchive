@@ -657,6 +657,27 @@ $("whoForm").addEventListener("submit", async e => {
   if (ok) $("whoDlg").close();
 });
 
+/* ---------- your own sticker and poster images ----------
+   Drop files into the stickers folder and they appear on their own:
+   rams, broncos (stickers on the TV) and poster (replaces the wall poster).
+   Any of .png .svg .jpg .webp works. */
+function firstImage(name, done) {
+  const exts = ["png", "svg", "jpg", "jpeg", "webp"];
+  (function next(i) {
+    if (i >= exts.length) return;
+    const img = new Image();
+    img.onload = () => done(img);
+    img.onerror = () => next(i + 1);
+    img.alt = ""; img.src = "stickers/" + name + "." + exts[i];
+  })(0);
+}
+["rams", "broncos"].forEach((n, i) => firstImage(n, img => { img.className = "sticker-img sticker-img-" + (i ? "b" : "a"); $("stickers").appendChild(img); }));
+firstImage("poster", img => {
+  const p = $("poster");
+  [...p.children].forEach(c => { if (!c.classList.contains("tack")) c.remove(); });
+  p.classList.add("poster--img"); p.appendChild(img);
+});
+
 /* ---------- start ---------- */
 (function start() {
   const total = CLIPS.reduce((a, c) => a + secs(c.len), 0);

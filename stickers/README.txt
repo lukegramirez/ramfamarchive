@@ -1,8 +1,9 @@
-Sticker images for the front of the TV.
+Your own images for the room. Upload files here with these names and they
+show up on the site automatically (png, svg, jpg or webp all work):
 
-Put two image files in this folder with exactly these names:
-  rams.png
-  broncos.png
+  rams      sticker on the front of the TV
+  broncos   sticker on the front of the TV
+  poster    replaces the poster on the wall
 
-PNG files with a transparent background look best. They show up on the
-TV automatically once they are here. Remove a file to remove its sticker.
+Example: rams.jpg, broncos.svg, poster.jpg
+Delete a file to remove it from the room.
