@@ -167,6 +167,16 @@ footer {
 
 .tv-chin { display: flex; align-items: center; gap: 14px; padding: 10px 6px 12px; }
 .grille { flex: 1; height: 16px; background: repeating-linear-gradient(90deg, #111114 0 3px, transparent 3px 7px); border-radius: 2px; opacity: .8; }
+.stickers { position: absolute; left: 34px; bottom: 9px; display: flex; gap: 8px; pointer-events: none; }
+.sticker {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-weight: 800; font-stretch: 108%; font-size: .6rem; letter-spacing: .05em; text-transform: uppercase; line-height: 1;
+  padding: 6px 9px 5px; border-radius: 3px; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.85);
+}
+.sticker svg { font-size: 12px; }
+.sticker-foco { background: #1f5d3a; color: #f4d35e; transform: rotate(-3deg); }
+.sticker-sunday { background: #f26a1b; color: #0d2240; transform: rotate(2deg); }
 .badge { font-style: italic; font-weight: 800; font-stretch: 112%; letter-spacing: .14em; font-size: .78rem; color: #b9bac4; text-transform: uppercase; }
 .tv-lights { display: flex; align-items: center; gap: 8px; }
 .sensor { width: 22px; height: 10px; border-radius: 3px; background: #2a0a0d; box-shadow: inset 0 1px 2px #000; }
@@ -524,6 +534,10 @@ footer {
   .screen { border-radius: 11px / 9px; }
   .tv::before { inset: -30px; }
   .badge { font-size: .66rem; }
+  .stickers { left: 14px; bottom: 7px; gap: 5px; }
+  .sticker { font-size: .46rem; padding: 4px 6px 3px; gap: 3px; }
+  .sticker svg { font-size: 9px; }
+  .sticker-sunday { display: none; }
   .cabinet { padding: 0 8px 10px; }
   .cabinet-top { margin: 0 -12px; }
   .cubby { padding: 8px; }
