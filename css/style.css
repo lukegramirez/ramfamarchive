@@ -73,7 +73,7 @@ footer {
 
 .top {
   position: relative;
-  max-width: 1320px; margin: 0 auto;
+  max-width: 1400px; margin: 0 auto;
   display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap;
   padding: 22px 0 18px;
 }
@@ -90,9 +90,9 @@ footer {
 
 .set {
   position: relative;
-  max-width: 1320px; margin: 0 auto;
+  max-width: 1400px; margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px 190px;
+  grid-template-columns: minmax(0, 1fr) 330px 190px;
   gap: 26px;
   align-items: start;
 }
@@ -106,9 +106,10 @@ footer {
 
 /* ---------------- TV ---------------- */
 .console { min-width: 0; }
+.tv-row { display: flex; align-items: flex-end; }
 .tv {
   position: relative; z-index: 2;
-  width: 94%; margin: 0 auto;
+  flex: 1; min-width: 0; margin-right: 3%;
   background: linear-gradient(180deg, #37373d 0, #29292e 60%, #1e1e22 100%);
   border-radius: 28px 28px 10px 10px;
   padding: 20px 20px 0;
@@ -405,17 +406,17 @@ footer {
 /* ---------------- remote column and wall poster ---------------- */
 .side { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; }
 .poster {
-  position: relative; width: 178px; margin: 0 auto 28px;
+  position: relative; z-index: 1; flex: 0 0 150px; width: 150px; align-self: center; margin: 0 -8px 30px 4px;
   background: #f1e6c8; color: #1a1512;
   background-image: linear-gradient(180deg, rgba(255,255,255,.25), transparent 30%, rgba(120,80,20,.12));
   border: 5px solid #c8281e; outline: 2px solid #1a1512; outline-offset: -9px;
   padding: 16px 10px 14px; text-align: center;
-  transform: rotate(-2.2deg);
+  transform: rotate(-3deg);
   box-shadow: 3px 8px 16px rgba(0,0,0,.45);
   transition: filter .5s;
 }
 .room.dim .poster { filter: brightness(.38); }
-.poster.poster--img { padding: 0; border: 0; outline: 0; background: none; width: 156px; margin-bottom: 40px; }
+.poster.poster--img { padding: 0; border: 0; outline: 0; background: none; }
 .poster--img img { display: block; width: 100%; height: auto; }
 .poster--img .tack { z-index: 1; }
 .tack { position: absolute; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #b9bac4 40%, #55565e); box-shadow: 0 2px 2px rgba(0,0,0,.5); }
@@ -528,7 +529,6 @@ footer {
 @media (max-width: 1240px) {
   .set { grid-template-columns: minmax(0, 1fr) 340px; }
   .side { display: contents; }
-  .poster { display: none; }
   .remote {
     display: none; position: fixed; z-index: 31; top: 50%; left: 50%;
     transform: translate(-50%, -50%); max-height: calc(100vh - 24px); overflow-y: auto;
@@ -563,7 +563,8 @@ footer {
 @media (max-width: 900px) {
   .room { padding: 0 12px; }
   .set { grid-template-columns: 1fr; gap: 20px; }
-  .tv { width: 100%; padding: 10px 10px 0; border-radius: 18px 18px 8px 8px; }
+  .poster { display: none; }
+  .tv { margin-right: 0; padding: 10px 10px 0; border-radius: 18px 18px 8px 8px; }
   .screen-well { padding: 5px; border-radius: 16px / 14px; }
   .screen { border-radius: 11px / 9px; }
   .tv::before { inset: -30px; }
