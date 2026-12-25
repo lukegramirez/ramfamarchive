@@ -8,674 +8,217 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&family=Permanent+Marker&family=VT323&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --wall: #1e3a2f;
-    --wall-deep: #17302a;
-    --oak: #c08a4a;
-    --oak-dark: #8f6230;
-    --plastic: #17171a;
-    --paper: #f3efe2;
-    --ink: #1d2230;
-    --rule: #b9c7d8;
-    --osd-blue: #1a22c9;
-    --stamp: #ffb224;
-    --on-wall: #ece8da;
-    --on-wall-dim: #a9b9ad;
-    --hilite: #ffe45c;
-    --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
-    --marker: "Permanent Marker", "Marker Felt", "Comic Sans MS", cursive;
-    --osd: "VT323", "Courier New", monospace;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font-family: var(--sans);
-    color: var(--on-wall);
-    background-color: var(--wall);
-    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px);
-    min-height: 100vh;
-  }
-  button { font: inherit; color: inherit; cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
-
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
-
-  /* ---------- top ---------- */
-  .top {
-    display: flex; align-items: flex-end; justify-content: space-between;
-    gap: 16px; flex-wrap: wrap;
-    padding-top: 28px;
-  }
-  .masking {
-    display: inline-block;
-    font-family: var(--marker);
-    font-size: clamp(1.7rem, 4.2vw, 2.7rem);
-    line-height: 1.1;
-    color: var(--ink);
-    background: #efe3b4;
-    padding: 8px 22px 6px;
-    margin: 0;
-    transform: rotate(-1.2deg);
-    box-shadow: 0 3px 8px rgba(0,0,0,.3);
-    clip-path: polygon(0 6%, 2% 0, 98% 3%, 100% 0, 99% 94%, 100% 100%, 3% 97%, 0 100%);
-  }
-  .top-meta { margin: 0; color: var(--on-wall-dim); font-size: .98rem; font-stretch: 90%; }
-  .lucky {
-    background: transparent; border: 2px solid var(--on-wall-dim); border-radius: 999px;
-    padding: 9px 18px; font-weight: 600; font-size: .95rem; color: var(--on-wall);
-  }
-  .lucky:hover { border-color: var(--stamp); color: var(--stamp); }
-
-  /* ---------- shelf ---------- */
-  .shelf { margin-top: 18px; }
-  .shelf-row {
-    display: flex; align-items: flex-end; gap: 5px;
-    padding: 30px 14px 0;
-    overflow-x: auto;
-    scrollbar-width: thin; scrollbar-color: var(--oak-dark) transparent;
-  }
-  .shelf-gap { flex: 0 0 22px; }
-  .tape {
-    flex: 0 0 var(--w, 48px);
-    height: var(--h, 196px);
-    padding: 0; border: 0;
-    position: relative;
-    border-radius: 3px 3px 1px 1px;
-    background: linear-gradient(90deg, #0d0d0f 0, #26262b 12%, var(--plastic) 30%, var(--plastic) 78%, #0b0b0d 100%);
-    box-shadow: 2px 0 3px rgba(0,0,0,.35);
-    transform: rotate(var(--tilt, 0deg));
-    transform-origin: bottom center;
-    transition: transform .22s cubic-bezier(.2,.9,.3,1.2);
-  }
-  .tape:hover { transform: translateY(-8px) rotate(var(--tilt, 0deg)); }
-  .tape[aria-pressed="true"] { transform: translateY(-24px); }
-  .tape-label {
-    position: absolute; inset: 16px 5px 26px;
-    background: var(--paper);
-    border-radius: 2px;
-    display: flex; flex-direction: column; align-items: center;
-    overflow: hidden;
-  }
-  .tape--mix .tape-label { background: #f4e7a6; }
-  .tape-stripe { flex: 0 0 24px; width: 100%; background: var(--stripe, #1fa3a0); border-bottom: 3px solid var(--stripe2, rgba(0,0,0,.18)); }
-  .tape-name {
-    flex: 1; display: flex; align-items: center; justify-content: center;
-    writing-mode: vertical-rl; transform: rotate(180deg);
-    font-family: var(--marker); color: var(--ink);
-    font-size: var(--fs, 1.5rem); line-height: 1; white-space: nowrap;
-    padding: 6px 0;
-  }
-  .tape-count {
-    position: absolute; left: 0; right: 0; bottom: 7px;
-    text-align: center; font-size: .72rem; font-weight: 700; color: #8c8c93;
-  }
-  .shelf-board {
-    height: 18px;
-    background: linear-gradient(180deg, #d39c59 0, var(--oak) 35%, var(--oak-dark) 100%);
-    border-radius: 2px;
-    box-shadow: 0 14px 22px rgba(0,0,0,.4);
-  }
-
-  /* ---------- people + search ---------- */
-  .finder {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    margin: 34px 0 22px;
-  }
-  .finder-label { font-size: .95rem; color: var(--on-wall-dim); margin-right: 2px; }
-  .chip {
-    background: var(--paper); color: var(--ink);
-    border: 0; border-radius: 3px;
-    padding: 6px 12px 5px; font-family: var(--marker); font-size: 1rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,.3);
-  }
-  .chip:nth-child(odd) { transform: rotate(-1deg); }
-  .chip:nth-child(even) { transform: rotate(.8deg); }
-  .chip[aria-pressed="true"] { background: var(--hilite); }
-  .chip small { font-family: var(--sans); font-size: .72rem; font-weight: 700; color: #6b6f7d; margin-left: 5px; }
-  .search {
-    margin-left: auto; flex: 0 1 260px; min-width: 180px;
-    background: var(--wall-deep); color: var(--on-wall);
-    border: 2px solid #3d5a4c; border-radius: 999px;
-    padding: 9px 16px; font: inherit; font-size: .95rem;
-  }
-  .search::placeholder { color: var(--on-wall-dim); }
-  .search:focus { border-color: var(--stamp); outline: none; }
-
-  /* ---------- stage: tv + card ---------- */
-  .stage {
-    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
-    gap: 28px; align-items: start;
-    padding-bottom: 70px;
-  }
-  .tv-col { position: sticky; top: 16px; }
-  .tv {
-    background: linear-gradient(180deg, #303036 0, #232327 100%);
-    border-radius: 22px 22px 14px 14px;
-    padding: 18px 18px 0;
-    box-shadow: 0 24px 40px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.08);
-  }
-  .screen {
-    position: relative; aspect-ratio: 16 / 9;
-    background: #000; overflow: hidden;
-    border-radius: 16px / 13px;
-    box-shadow: inset 0 0 0 3px #0c0c0e;
-  }
-  .screen iframe, #yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .osd {
-    position: absolute; inset: 0; z-index: 2;
-    background: var(--osd-blue);
-    font-family: var(--osd); color: #fff;
-    font-size: clamp(1.3rem, 3.4vw, 2.2rem); line-height: 1;
-    text-shadow: 2px 2px 0 rgba(0,0,0,.45);
-    transition: opacity .25s;
-  }
-  .osd.off { opacity: 0; pointer-events: none; }
-  .osd-tl { position: absolute; top: 7%; left: 6%; }
-  .osd-mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 10%; }
-  .osd-br { position: absolute; bottom: 8%; right: 6%; color: var(--stamp); }
-  .chin {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 12px 2px 14px;
-  }
-  .counter {
-    font-family: var(--osd); font-size: 1.55rem; line-height: 1;
-    color: var(--stamp); background: #0b0d0b;
-    padding: 7px 12px 6px; border-radius: 4px;
-    min-width: 172px; white-space: nowrap;
-    box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255,255,255,.08);
-  }
-  .key {
-    background: #3b3b42; color: var(--paper);
-    border: 0; border-bottom: 3px solid #121214; border-radius: 6px;
-    padding: 8px 13px 6px; font-size: .88rem; font-weight: 600;
-  }
-  .key:hover { background: #47474f; }
-  .key:active { transform: translateY(2px); border-bottom-width: 1px; }
-  .key[hidden] { display: none; }
-  .whole { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: .88rem; color: #c9c9d1; cursor: pointer; }
-  .whole input { width: 17px; height: 17px; accent-color: var(--stamp); }
-
-  .now { margin-top: 20px; }
-  .now-title { margin: 0; font-size: clamp(1.25rem, 2.6vw, 1.7rem); font-weight: 800; font-stretch: 88%; line-height: 1.2; }
-  .now-sub { margin: 8px 0 0; color: var(--on-wall-dim); font-size: .95rem; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-  .linkbtn { background: none; border: 0; padding: 0; color: var(--stamp); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  .jumps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .jump { background: var(--paper); color: var(--ink); border: 0; border-radius: 3px; padding: 6px 11px; font-size: .9rem; font-weight: 600; }
-  .jump b { font-family: var(--osd); font-size: 1.15rem; font-weight: 400; margin-right: 7px; }
-  .jump.on { background: var(--hilite); }
-
-  /* ---------- index card ---------- */
-  .card {
-    background: var(--paper); color: var(--ink);
-    border-radius: 3px;
-    box-shadow: 0 16px 30px rgba(0,0,0,.4);
-    transform: rotate(.35deg);
-    padding: 20px 0 10px;
-  }
-  .card-head { padding: 0 22px 12px; border-bottom: 2px solid #e2675c; }
-  .card-title { margin: 0; font-family: var(--marker); font-weight: 400; font-size: 2.3rem; line-height: 1; }
-  .card-meta { margin: 6px 0 0; font-size: .92rem; color: #5c6272; }
-  .card-note { margin: 8px 0 0; font-size: .88rem; color: #5c6272; max-width: 46ch; }
-  .list { list-style: none; margin: 0; padding: 0; }
-  .row {
-    display: grid; grid-template-columns: 104px 1fr auto; gap: 12px; align-items: center;
-    width: 100%; text-align: left;
-    background: none; border: 0; border-bottom: 1px solid var(--rule);
-    padding: 9px 22px 9px 18px; color: inherit;
-  }
-  .row:hover { background: rgba(26,34,201,.06); }
-  .row.on { background: var(--hilite); }
-  .thumb { position: relative; aspect-ratio: 16 / 9; background: #0f1012; border-radius: 3px; overflow: hidden; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .thumb-year {
-    position: absolute; right: 4px; bottom: 2px;
-    font-family: var(--osd); font-size: 1.05rem; line-height: 1; color: var(--stamp);
-    text-shadow: 1px 1px 0 rgba(0,0,0,.8);
-  }
-  .row-title { font-weight: 600; font-size: .98rem; line-height: 1.25; font-stretch: 92%; }
-  .row-who { display: block; margin-top: 3px; font-weight: 400; font-size: .8rem; color: #5c6272; }
-  .row-len { font-variant-numeric: tabular-nums; font-size: .88rem; color: #5c6272; text-align: right; white-space: nowrap; }
-  .seen { display: block; font-family: var(--marker); color: #2e8b57; font-size: .85rem; }
-  .empty { padding: 22px; color: #5c6272; }
-
-  footer { color: var(--on-wall-dim); font-size: .85rem; padding: 0 0 36px; }
-
-  @media (max-width: 900px) {
-    .stage { grid-template-columns: 1fr; gap: 22px; }
-    .tv-col { position: static; }
-    .tv { padding: 12px 12px 0; border-radius: 16px 16px 12px 12px; }
-    .whole { margin-left: 0; }
-    .search { margin-left: 0; flex: 1 1 100%; }
-    .wrap { padding: 0 14px; }
-    .shelf { margin-left: -14px; margin-right: -14px; }
-    .card { transform: none; }
-    .row { grid-template-columns: 92px 1fr auto; padding-left: 14px; padding-right: 14px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .tape, .osd { transition: none; }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..115,400..800&family=Permanent+Marker&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
-<div class="wrap">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol>
+  <symbol id="i-rew" viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14l-10-7z"/></symbol>
+  <symbol id="i-ff" viewBox="0 0 24 24"><path d="M2 5v14l10-7zM12 5v14l10-7z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M4 5h3v14H4zM20 5v14L8 12z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M17 5h3v14h-3zM4 5v14l12-7z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M11 2h2v10h-2z"/><path d="M7.1 5.3 8.5 6.7a6 6 0 1 0 7 0l1.4-1.4a8 8 0 1 1-9.8 0z"/></symbol>
+</svg>
+
+<div class="room" id="room">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="lamp-glow" aria-hidden="true"></div>
 
   <header class="top">
-    <div>
-      <h1 class="masking">Ramirez family tapes</h1>
-    </div>
+    <h1 class="masking">Ramirez family tapes</h1>
     <p class="top-meta" id="topMeta"></p>
-    <button class="lucky" id="lucky" type="button">Play something random</button>
   </header>
 
-  <section class="shelf" aria-label="Tapes by year">
-    <div class="shelf-row" id="shelf"></div>
-    <div class="shelf-board"></div>
-  </section>
+  <div class="set">
 
-  <div class="finder">
-    <span class="finder-label" id="whoLabel">Who's in it</span>
-    <span id="chips" style="display:contents"></span>
-    <input class="search" id="search" type="search" placeholder="Search every tape" aria-label="Search every tape">
-  </div>
-
-  <div class="stage">
-    <div class="tv-col" id="tvCol">
-      <div class="tv">
-        <div class="screen">
-          <div id="yt"></div>
-          <div class="osd" id="osd">
-            <span class="osd-tl" id="osdTl">VIDEO 1</span>
-            <span class="osd-mid" id="osdMid">PICK A TAPE FROM THE SHELF</span>
-            <span class="osd-br" id="osdBr"></span>
+    <!-- ============ TV, VCR and tape cabinet ============ -->
+    <section class="console" aria-label="Television">
+      <div class="tv is-idle" id="tv">
+        <div class="screen-well">
+          <div class="screen" id="screen">
+            <div id="ytHost"><div id="yt"></div></div>
+            <canvas class="static" id="static" width="160" height="90" hidden></canvas>
+            <div class="osd" id="osd">
+              <span class="osd-tl" id="osdTl">VIDEO 1</span>
+              <span class="osd-tr" id="osdTr"></span>
+              <span class="osd-mid" id="osdMid">PICK A TAPE, OR PRESS CHANNEL</span>
+              <span class="osd-br" id="osdBr"></span>
+            </div>
           </div>
         </div>
-        <div class="chin">
-          <span class="counter" id="counter" aria-live="off">STOP  0:00:00</span>
-          <button class="key" id="prev" type="button">Previous</button>
-          <button class="key" id="next" type="button">Next</button>
-          <button class="key" id="spot" type="button" hidden>Random spot</button>
-          <label class="whole"><input type="checkbox" id="whole" checked> Play the whole tape</label>
+        <div class="tv-chin">
+          <span class="grille" aria-hidden="true"></span>
+          <span class="badge" aria-hidden="true">Ramivision</span>
+          <span class="tv-lights" aria-hidden="true"><i class="sensor" id="sensor"></i><i class="led" id="led"></i></span>
+          <button class="tv-power" type="button" data-act="power" aria-label="TV power"><svg><use href="#i-power"/></svg></button>
+        </div>
+        <i class="foot foot-l" aria-hidden="true"></i><i class="foot foot-r" aria-hidden="true"></i>
+      </div>
+
+      <div class="cabinet">
+        <div class="cabinet-top" aria-hidden="true"></div>
+
+        <div class="cubby">
+          <div class="vcr">
+            <div class="vcr-slot" aria-hidden="true"><span class="slot-label" id="slotLabel" hidden></span></div>
+            <div class="vfd" id="vfd" role="status" aria-live="off">12:00</div>
+            <div class="track">
+              <span class="track-time" id="tNow">0:00</span>
+              <div class="track-bar">
+                <input type="range" id="scrub" min="0" max="100" value="0" step="1" aria-label="Position in the video" disabled>
+                <div class="track-marks" id="marks"></div>
+              </div>
+              <span class="track-time" id="tEnd">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ledge">
+          <div class="live" id="live"><p class="live-hint" id="liveHint">Pick a tape from the shelf to start watching.</p></div>
+          <div class="ledge-acts">
+            <button class="postit-btn" type="button" data-act="memo">Add a memory here</button>
+            <button class="dymo-btn" type="button" data-act="who">Tag who's in it</button>
+          </div>
+        </div>
+
+        <div class="cubby cubby-tapes">
+          <div class="shelf-row" id="shelf" aria-label="Tapes by year"></div>
         </div>
       </div>
-      <div class="now" id="now" hidden>
-        <h2 class="now-title" id="nowTitle"></h2>
-        <p class="now-sub"><span id="nowSub"></span><button class="linkbtn" id="copy" type="button">Copy link to this clip</button></p>
-        <div class="jumps" id="jumps"></div>
-      </div>
-    </div>
-
-    <section class="card" aria-live="polite">
-      <div class="card-head">
-        <h2 class="card-title" id="cardTitle"></h2>
-        <p class="card-meta" id="cardMeta"></p>
-        <p class="card-note" id="cardNote" hidden></p>
-      </div>
-      <ul class="list" id="list"></ul>
     </section>
+
+    <!-- ============ papers: now playing + tape index ============ -->
+    <aside class="papers">
+      <section class="pad" id="pad" hidden aria-label="Now playing">
+        <h2 class="pad-title" id="padTitle"></h2>
+        <p class="pad-sub" id="padSub"></p>
+        <h3 class="pad-h">In this clip</h3>
+        <div class="pad-people" id="padPeople"></div>
+        <div id="padChapters"></div>
+        <h3 class="pad-h">Memories</h3>
+        <ul class="memories" id="padMemories"></ul>
+        <p class="pad-foot"><button class="linkbtn" type="button" data-act="link" id="copy">Copy a link to this moment</button></p>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <div class="card-head">
+          <h2 class="card-title" id="cardTitle"></h2>
+          <p class="card-meta" id="cardMeta"></p>
+          <p class="card-note" id="cardNote" hidden></p>
+        </div>
+        <div class="finder">
+          <input class="search" id="search" type="search" placeholder="Search every tape" aria-label="Search every tape">
+          <div class="chips" id="chips" aria-label="Browse by person"></div>
+        </div>
+        <ul class="list" id="list"></ul>
+      </section>
+    </aside>
+
+    <!-- ============ remote ============ -->
+    <aside class="remote" id="remote" aria-label="Remote control">
+      <button class="remote-close" type="button" id="remoteClose">Put the remote down</button>
+      <div class="r-ir" id="ir" aria-hidden="true"></div>
+
+      <div class="r-row r-top">
+        <button class="rb rb-power" type="button" data-act="power" aria-label="Power"><svg><use href="#i-power"/></svg></button>
+        <button class="rb rb-pill" type="button" data-act="lights">Lights</button>
+      </div>
+
+      <div class="r-rockers">
+        <div class="rocker"><button type="button" data-act="tape+" aria-label="Next tape">+</button><span>Tape</span><button type="button" data-act="tape-" aria-label="Previous tape">&minus;</button></div>
+        <div class="rocker"><button type="button" data-act="vol+" aria-label="Volume up">+</button><span>Vol</span><button type="button" data-act="vol-" aria-label="Volume down">&minus;</button></div>
+        <div class="rocker"><button type="button" data-act="next" aria-label="Next clip">+</button><span>Clip</span><button type="button" data-act="prev" aria-label="Previous clip">&minus;</button></div>
+      </div>
+
+      <div class="r-row r-transport">
+        <button class="rb" type="button" data-act="rew" aria-label="Back 10 seconds"><svg><use href="#i-rew"/></svg></button>
+        <button class="rb rb-play" type="button" data-act="play" aria-label="Play or pause"><svg class="ico-play"><use href="#i-play"/></svg><svg class="ico-pause"><use href="#i-pause"/></svg></button>
+        <button class="rb" type="button" data-act="ff" aria-label="Forward 10 seconds"><svg><use href="#i-ff"/></svg></button>
+      </div>
+      <div class="r-row r-three">
+        <button class="rb" type="button" data-act="stop" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
+        <button class="rb" type="button" data-act="mute">Mute</button>
+        <button class="rb" type="button" data-act="speed">Speed</button>
+      </div>
+
+      <div class="r-colors">
+        <button class="rb rc rc-red" type="button" data-act="surf">Channel</button>
+        <button class="rb rc rc-green" type="button" data-act="random">Random</button>
+        <button class="rb rc rc-yellow" type="button" data-act="memo">Memo</button>
+        <button class="rb rc rc-blue" type="button" data-act="who">Who</button>
+      </div>
+
+      <div class="r-keys" aria-label="Type a year, like 9 9 for 1999">
+        <button class="rb" type="button" data-digit="1">1</button><button class="rb" type="button" data-digit="2">2</button><button class="rb" type="button" data-digit="3">3</button>
+        <button class="rb" type="button" data-digit="4">4</button><button class="rb" type="button" data-digit="5">5</button><button class="rb" type="button" data-digit="6">6</button>
+        <button class="rb" type="button" data-digit="7">7</button><button class="rb" type="button" data-digit="8">8</button><button class="rb" type="button" data-digit="9">9</button>
+        <button class="rb rb-sm" type="button" data-act="link">Link</button><button class="rb" type="button" data-digit="0">0</button><button class="rb rb-sm" type="button" data-act="full">Full</button>
+      </div>
+      <p class="r-tip">Type a year: 9 9 loads 1999</p>
+      <p class="r-brand" aria-hidden="true">Ramivision</p>
+    </aside>
   </div>
 
   <footer>These videos are unlisted. Please keep this link in the family.</footer>
 </div>
 
-<script>
-/* =====================================================================
-   THE TAPES
-   One line per clip:
-     y    year (which tape on the shelf it lives in)
-     id   YouTube video id
-     t    title shown on the card
-     len  running time, "m:ss" or "h:mm:ss" (leave "" if unknown)
-     who  people in the clip. This drives the "Who's in it" labels.
-     ch   optional chapters for long reels: [["0:00","Opening"],["12:40","Pool"]]
-     shelf "uncut" keeps a clip off the year tapes (used for the unsorted reel)
-   ===================================================================== */
-const CLIPS = [
-  { y:1992, id:"qp4DCBebwbs", t:"1992 home videos", len:"54:06", who:[], ch:[] },
+<!-- small remote for phones and narrow windows -->
+<div class="minibar" id="minibar">
+  <button type="button" data-act="prev" aria-label="Previous clip"><svg><use href="#i-prev"/></svg></button>
+  <button type="button" data-act="rew" aria-label="Back 10 seconds"><svg><use href="#i-rew"/></svg></button>
+  <button type="button" class="mini-play" data-act="play" aria-label="Play or pause"><svg class="ico-play"><use href="#i-play"/></svg><svg class="ico-pause"><use href="#i-pause"/></svg></button>
+  <button type="button" data-act="ff" aria-label="Forward 10 seconds"><svg><use href="#i-ff"/></svg></button>
+  <button type="button" data-act="next" aria-label="Next clip"><svg><use href="#i-next"/></svg></button>
+  <button type="button" class="mini-text mini-surf" data-act="surf">Channel</button>
+  <button type="button" class="mini-text" id="remoteOpen">Remote</button>
+</div>
+<div class="scrim" id="scrim" hidden></div>
 
-  { y:1993, id:"7o8_tLPBwSI", t:"Baby Bennett", len:"8:03", who:["Bennett"] },
+<!-- add a memory -->
+<dialog class="dlg dlg-memo" id="memoDlg">
+  <form method="dialog" id="memoForm">
+    <h2 class="dlg-title">Add a memory</h2>
+    <p class="dlg-sub" id="memoWhere"></p>
+    <label class="fld">What do you remember about this moment?
+      <textarea id="memoText" maxlength="400" rows="4" required></textarea>
+    </label>
+    <label class="fld">Your name
+      <input id="memoName" type="text" maxlength="40" required autocomplete="given-name">
+    </label>
+    <p class="dlg-err" id="memoErr" hidden></p>
+    <div class="dlg-acts">
+      <button type="button" class="btn-quiet" data-close>Cancel</button>
+      <button type="submit" class="btn-main">Save memory</button>
+    </div>
+  </form>
+</dialog>
 
-  { y:1994, id:"zXtId_x2eHM", t:"Trip with Nora: La Piedad, Uruapan, Tingambato, Guerrero", len:"1:38:19", who:["Nora"], ch:[] },
-  { y:1994, id:"ily-Zxvspf0", t:"Pool day with Bennett, backyard with Diane and Frankie", len:"4:33", who:["Bennett","Diane","Frankie"] },
-  { y:1994, id:"ddfRmroX52k", t:"Christmas at Frank's house (1994 or 95)", len:"15:37", who:[] },
+<!-- tag people -->
+<dialog class="dlg dlg-who" id="whoDlg">
+  <form method="dialog" id="whoForm">
+    <h2 class="dlg-title">Who's in this clip?</h2>
+    <p class="dlg-sub" id="whoWhere"></p>
+    <div class="who-grid" id="whoGrid"></div>
+    <label class="fld">Someone else
+      <input id="whoOther" type="text" maxlength="40" placeholder="Type a name">
+    </label>
+    <label class="chk"><input type="checkbox" id="whoAt"> <span id="whoAtLabel"></span></label>
+    <label class="fld">Your name
+      <input id="whoName" type="text" maxlength="40" required autocomplete="given-name">
+    </label>
+    <p class="dlg-err" id="whoErr" hidden></p>
+    <div class="dlg-acts">
+      <button type="button" class="btn-quiet" data-close>Cancel</button>
+      <button type="submit" class="btn-main">Save tags</button>
+    </div>
+  </form>
+</dialog>
 
-  { y:1996, id:"iwagC30ina0", t:"Easter", len:"8:52", who:[] },
-  { y:1996, id:"SaqYYCNFKYY", t:"1996 home videos, the long reel", len:"1:49:45", who:[], ch:[] },
-
-  { y:1997, id:"jAA7RLmdE4c", t:"Bennett and Frankie's Christmas performance", len:"8:57", who:["Bennett","Frankie"] },
-  { y:1997, id:"ywxBPsb70QA", t:"Christmas", len:"15:35", who:[] },
-  { y:1997, id:"IXHPu341kc0", t:"Lincoln rock show (1997 or 98)", len:"28:36", who:[] },
-
-  { y:1998, id:"OMIAUCXNtBk", t:"Christmas", len:"5:53", who:[] },
-
-  { y:1999, id:"wur_wDTRUQo", t:"Luke learning to walk", len:"3:00", who:["Luke"] },
-  { y:1999, id:"xyprTqT_tnc", t:"Playing in the snow and Nutcracker dances", len:"6:55", who:["Bennett","Frankie"] },
-  { y:1999, id:"-SHbMbLGmEM", t:"Frankie's birthday", len:"11:18", who:["Frankie"] },
-  { y:1999, id:"-0NKetNr1Tk", t:"Frankie's birthday party", len:"14:00", who:["Frankie"] },
-  { y:1999, id:"3GafMprwVRQ", t:"Football hype and backyard dance", len:"2:06", who:["Bennett"] },
-  { y:1999, id:"xSHZ3u6cIW8", t:"Broncos game hype, Bennett and Luke playing", len:"4:22", who:["Bennett","Luke"] },
-  { y:1999, id:"tYOGaV9jaw8", t:"Bennett soccer", len:"3:37", who:["Bennett"] },
-  { y:1999, id:"VYb9KcYZnVk", t:"Bennett soccer, part 2", len:"7:40", who:["Bennett"] },
-  { y:1999, id:"rCfxVYKz5XA", t:"Bennett and Frankie wrestling", len:"2:08", who:["Bennett","Frankie"] },
-  { y:1999, id:"-GBVVhoEf9Y", t:"Bennett and Frankie playing piano", len:"1:51", who:["Bennett","Frankie"] },
-  { y:1999, id:"gClMImnT3MI", t:"Bennett and Frankie's piano recital", len:"3:08", who:["Bennett","Frankie"] },
-  { y:1999, id:"sJAvAtXCC9Q", t:"Bennett and Frankie's home performance", len:"22:20", who:["Bennett","Frankie"] },
-  { y:1999, id:"g9LJLb_LUkQ", t:"Bennett's Christmas school concert", len:"26:04", who:["Bennett"] },
-  { y:1999, id:"ZOwDa4p_nZU", t:"Christmas with cousins", len:"8:32", who:[] },
-
-  { y:2001, id:"8hEVTPRd2b4", t:"Luke's pre-K Christmas performance", len:"7:12", who:["Luke"] },
-  { y:2001, id:"a_SUkbiRM9M", t:"Frankie's 8th birthday", len:"1:59", who:["Frankie"] },
-  { y:2001, id:"jCU_uzjG0-Y", t:"Frankie's \"Person of the Week\" presentation", len:"6:34", who:["Frankie"] },
-  { y:2001, id:"lLdzbEHkm88", t:"More Frankie birthday, and Luke dancing", len:"1:49", who:["Frankie","Luke"] },
-  { y:2001, id:"ngaT1jaW9YA", t:"Bennett's Christmas school concert", len:"13:28", who:["Bennett"] },
-  { y:2001, id:"YyNQV0cwbx0", t:"Christmas Eve", len:"11:32", who:[] },
-  { y:2001, id:"Vvm2w1wTXFQ", t:"Christmas", len:"18:38", who:[] },
-
-  { y:2002, id:"2QEljH7QYxE", t:"Cole, and watching the Winter Olympics", len:"", who:["Cole"], ch:[] },
-  { y:2002, id:"ZoScljF_-gg", t:"50th anniversary: shoutouts before the party", len:"", who:["Gma & Gpa Martinez"] },
-  { y:2002, id:"7GVOuntWzHA", t:"Gma and Gpa Martinez's 50th anniversary celebration", len:"", who:["Gma & Gpa Martinez"] },
-
-  { y:2003, id:"RL0e5_68Cs8", t:"Luke's church concert", len:"7:56", who:["Luke"] },
-
-  { y:2006, id:"SjUvQopK1lw", t:"Christmas", len:"4:38", who:[] },
-  { y:2006, id:"IRxmaOqptlo", t:"Luke: how to make milkshakes", len:"2:56", who:["Luke"] },
-
-  { y:2007, id:"b0EfuT4Ok5o", t:"Luke's swim team", len:"2:27", who:["Luke"] },
-  { y:2007, id:"olmV9gPZLv0", t:"Luke sings the Star-Spangled Banner at the talent show", len:"1:27", who:["Luke"] },
-  { y:2007, id:"iqMgUrFQ9Pc", t:"Luke sings the national anthem at a basketball game", len:"1:55", who:["Luke"] },
-  { y:2007, id:"se-M1Wua_wY", t:"Bennett hurdles, track and field", len:"0:45", who:["Bennett"] },
-  { y:2007, id:"7IY_aBCZleE", t:"Frankie's Preston choir concert and accompaniment", len:"8:15", who:["Frankie"] },
-  { y:2007, id:"ow8lgCRuXiI", t:"Frankie's orchestra", len:"12:21", who:["Frankie"] },
-  { y:2007, id:"OFydlSlTf6U", t:"Cole's Easter song", len:"3:20", who:["Cole"] },
-  { y:2007, id:"vnxzmZZlRSY", t:"Cole's church school recital", len:"6:23", who:["Cole"] },
-  { y:2007, id:"gK-cW4I-3TA", t:"Christmas", len:"22:43", who:[] },
-
-  { y:2008, id:"3-kTNGPCs-Q", t:"Bennett's baptism", len:"2:58", who:["Bennett"] },
-  { y:2008, id:"-gmhzCexY-4", t:"Christmas", len:"", who:[] },
-  { y:2008, id:"0EfM8f4fh14", t:"Luke's poetry reading at Zach Elementary", len:"", who:["Luke"] },
-
-  { y:1993, shelf:"uncut", id:"DZB5Vt4_oVc", t:"Park City Xmas party 1993, Bennett 1994, cousins trip 1994", len:"1:20:22", who:["Bennett"], ch:[] }
-];
-
-/* ---------- helpers ---------- */
-const $ = id => document.getElementById(id);
-const secs = s => s ? String(s).split(":").reduce((a, n) => a * 60 + Number(n), 0) : 0;
-const clock = (s, full) => {
-  s = Math.max(0, Math.floor(s));
-  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
-  return (h || full) ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
-};
-const span = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? h + " hr " + m + " min" : m + " min"; };
-const isXmas = c => /christmas|xmas/i.test(c.t);
-const onShelf = c => !c.shelf;
-const STRIPES = ["#1fa3a0", "#d1367a", "#f07a1f", "#2f6fd6", "#f2c230", "#7a4cc2"];
-
-let seen = new Set();
-try { seen = new Set(JSON.parse(localStorage.getItem("ramirezSeen") || "[]")); } catch (e) {}
-const saveSeen = () => { try { localStorage.setItem("ramirezSeen", JSON.stringify([...seen])); } catch (e) {} };
-
-/* ---------- state ---------- */
-const years = [...new Set(CLIPS.filter(onShelf).map(c => c.y))].sort();
-let view = { kind: "year", key: years[0] };
-let queue = [];
-let current = null;
-let player = null, apiReady = false, tick = null;
-
-function clipsFor(v) {
-  if (v.kind === "year") return CLIPS.filter(c => onShelf(c) && c.y === v.key);
-  if (v.kind === "xmas") return CLIPS.filter(isXmas).sort((a, b) => a.y - b.y);
-  if (v.kind === "uncut") return CLIPS.filter(c => c.shelf === "uncut");
-  if (v.kind === "who") return CLIPS.filter(c => c.who.includes(v.key)).sort((a, b) => a.y - b.y);
-  if (v.kind === "search") {
-    const q = v.key.toLowerCase();
-    return CLIPS.filter(c => (c.t + " " + c.y + " " + c.who.join(" ")).toLowerCase().includes(q)).sort((a, b) => a.y - b.y);
-  }
-  return [];
-}
-const sameView = (a, b) => a.kind === b.kind && a.key === b.key;
-
-/* ---------- shelf ---------- */
-function tapeEl(v, name, count, opts) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "tape" + (opts.mix ? " tape--mix" : "");
-  b.style.setProperty("--w", (40 + Math.min(count, 14) * 3) + "px");
-  b.style.setProperty("--stripe", opts.stripe);
-  if (opts.stripe2) b.style.setProperty("--stripe2", opts.stripe2);
-  b.style.setProperty("--tilt", opts.tilt + "deg");
-  if (opts.fs) b.style.setProperty("--fs", opts.fs);
-  b.setAttribute("aria-pressed", sameView(v, view));
-  b.setAttribute("aria-label", name + ", " + count + (count === 1 ? " clip" : " clips"));
-  b.innerHTML = '<span class="tape-label"><span class="tape-stripe"></span><span class="tape-name"></span></span><span class="tape-count">' + count + "</span>";
-  b.querySelector(".tape-name").textContent = name;
-  b.onclick = () => setView(v);
-  return b;
-}
-function drawShelf() {
-  const shelf = $("shelf");
-  shelf.innerHTML = "";
-  years.forEach((y, i) => {
-    const n = clipsFor({ kind: "year", key: y }).length;
-    shelf.appendChild(tapeEl({ kind: "year", key: y }, String(y), n, { stripe: STRIPES[i % STRIPES.length], tilt: [0, -.6, 0, .5, 0, 0, -.4][i % 7] }));
-  });
-  const gap = document.createElement("span"); gap.className = "shelf-gap"; shelf.appendChild(gap);
-  shelf.appendChild(tapeEl({ kind: "xmas" }, "Christmases", clipsFor({ kind: "xmas" }).length, { mix: true, stripe: "#c8322b", stripe2: "#1f7a46", tilt: 0, fs: "1rem" }));
-  const un = clipsFor({ kind: "uncut" }).length;
-  if (un) shelf.appendChild(tapeEl({ kind: "uncut" }, "Unsorted", un, { mix: true, stripe: "#8c8c93", tilt: 2.2, fs: "1rem" }));
-}
-
-/* ---------- who's in it ---------- */
-function drawChips() {
-  const tally = {};
-  CLIPS.forEach(c => c.who.forEach(w => tally[w] = (tally[w] || 0) + 1));
-  const names = Object.keys(tally).sort((a, b) => tally[b] - tally[a] || a.localeCompare(b));
-  const box = $("chips");
-  box.innerHTML = "";
-  $("whoLabel").hidden = !names.length;
-  names.forEach(n => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip";
-    const v = { kind: "who", key: n };
-    b.setAttribute("aria-pressed", sameView(v, view));
-    b.textContent = n;
-    const s = document.createElement("small"); s.textContent = tally[n]; b.appendChild(s);
-    b.onclick = () => setView(sameView(v, view) ? { kind: "year", key: years[0] } : v);
-    box.appendChild(b);
-  });
-}
-
-/* ---------- index card ---------- */
-function drawCard() {
-  const list = clipsFor(view);
-  const mixed = view.kind !== "year";
-  const titles = { year: String(view.key), xmas: "Every Christmas", uncut: "Unsorted", who: view.key, search: "\u201C" + view.key + "\u201D" };
-  $("cardTitle").textContent = titles[view.kind];
-  const total = list.reduce((a, c) => a + secs(c.len), 0);
-  const unknown = list.some(c => !c.len);
-  $("cardMeta").textContent = list.length
-    ? list.length + (list.length === 1 ? " clip" : " clips") + (total ? ", " + (unknown ? "over " : "") + span(total) : "")
-    : "";
-  const note = $("cardNote");
-  note.hidden = view.kind !== "uncut" && view.kind !== "xmas";
-  if (view.kind === "uncut") note.textContent = "One reel that still needs splitting. It covers three events across two years.";
-  if (view.kind === "xmas") note.textContent = "Every Christmas clip in order, oldest first. Leave \u201CPlay the whole tape\u201D on to watch them back to back.";
-
-  const ul = $("list");
-  ul.innerHTML = "";
-  if (!list.length) {
-    const li = document.createElement("li"); li.className = "empty";
-    li.textContent = "Nothing on the tapes matches that. Try a name, a year, or a word like \u201Cbirthday\u201D.";
-    ul.appendChild(li); return;
-  }
-  list.forEach(c => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "row" + (current && current.id === c.id ? " on" : "");
-    b.dataset.id = c.id;
-    const th = document.createElement("span"); th.className = "thumb";
-    const img = document.createElement("img"); img.loading = "lazy"; img.alt = ""; img.src = "https://i.ytimg.com/vi/" + c.id + "/mqdefault.jpg";
-    th.appendChild(img);
-    if (mixed) { const yr = document.createElement("span"); yr.className = "thumb-year"; yr.textContent = c.y; th.appendChild(yr); }
-    const ti = document.createElement("span"); ti.className = "row-title"; ti.textContent = c.t;
-    if (c.who.length) { const w = document.createElement("span"); w.className = "row-who"; w.textContent = c.who.join(", "); ti.appendChild(w); }
-    const ln = document.createElement("span"); ln.className = "row-len"; ln.textContent = c.len || "";
-    if (seen.has(c.id)) { const s = document.createElement("span"); s.className = "seen"; s.textContent = "watched"; ln.appendChild(s); }
-    b.append(th, ti, ln);
-    b.onclick = () => play(c, list);
-    li.appendChild(b); ul.appendChild(li);
-  });
-}
-
-function setView(v, keepSearch) {
-  view = v;
-  if (!keepSearch) $("search").value = "";
-  drawShelf(); drawChips(); drawCard();
-}
-
-/* ---------- the TV ---------- */
-function osd(tl, mid, br, show) {
-  $("osdTl").textContent = tl; $("osdMid").textContent = mid; $("osdBr").textContent = br;
-  $("osd").classList.toggle("off", !show);
-}
-function setCounter(state, t) { $("counter").textContent = state.padEnd(6, "\u00A0") + clock(t || 0, true); }
-
-// YouTube refuses to play (error 153) unless the embed tells it which site it is on,
-// so the iframe always sends the page's origin and a referrer.
-function embedHtml(id, start, api) {
-  const q = "autoplay=1&rel=0&playsinline=1&start=" + start +
-    (api ? "&enablejsapi=1" : "") + "&origin=" + encodeURIComponent(location.origin);
-  return '<iframe id="yt" src="https://www.youtube.com/embed/' + id + "?" + q +
-    '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video player"></iframe>';
-}
-
-function play(c, list, startAt) {
-  if (location.protocol === "file:") {
-    osd("VIDEO 1", "YOUTUBE ONLY PLAYS ON THE REAL SITE. OPEN THE GITHUB PAGES LINK INSTEAD OF THIS FILE", "", true);
-    return;
-  }
-  current = c;
-  queue = list && list.length ? list : clipsFor({ kind: "year", key: c.y });
-  seen.add(c.id); saveSeen();
-
-  osd("PLAY \u25B6", "", String(c.y), true);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(() => $("osd").classList.add("off"), still ? 0 : 900);
-
-  const start = Math.floor(startAt || 0);
-  if (apiReady && player && player.loadVideoById) {
-    player.loadVideoById({ videoId: c.id, startSeconds: start });
-  } else if (apiReady) {
-    $("yt").outerHTML = embedHtml(c.id, start, true);
-    player = new YT.Player("yt", { events: { onStateChange: onState } });
-  } else {
-    // YouTube's player script didn't load, so fall back to a plain embed
-    $("yt").outerHTML = embedHtml(c.id, start, false);
-  }
-
-  $("now").hidden = false;
-  $("nowTitle").textContent = c.t;
-  $("nowSub").textContent = [c.shelf === "uncut" ? "1993 to 1994" : c.y, c.who.join(", ")].filter(Boolean).join("  /  ");
-  $("copy").textContent = "Copy link to this clip";
-  $("spot").hidden = !(c.ch || secs(c.len) >= 1200);
-  drawJumps();
-  try { history.replaceState(null, "", "#v=" + c.id); } catch (e) {}
-  document.title = c.t + " (" + c.y + ") | Ramirez family tapes";
-  document.querySelectorAll(".row").forEach(r => r.classList.toggle("on", r.dataset.id === c.id));
-  drawCard();
-
-  if (window.innerWidth <= 900) $("tvCol").scrollIntoView({ block: "start" });
-  clearInterval(tick);
-  tick = setInterval(onTick, 500);
-}
-
-function drawJumps() {
-  const box = $("jumps"); box.innerHTML = "";
-  const ch = (current && current.ch) || [];
-  if (ch.length < 2) return;
-  ch.forEach(([at, label], i) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "jump"; b.dataset.at = secs(at);
-    const tm = document.createElement("b"); tm.textContent = at;
-    b.append(tm, document.createTextNode(label));
-    b.onclick = () => seek(secs(at));
-    box.appendChild(b);
-  });
-}
-function seek(s) {
-  if (player && player.seekTo) { player.seekTo(s, true); player.playVideo && player.playVideo(); }
-  else if (current) play(current, queue, s);
-}
-function onTick() {
-  if (!player || !player.getCurrentTime) return;
-  let t = 0, st = -1;
-  try { t = player.getCurrentTime() || 0; st = player.getPlayerState(); } catch (e) { return; }
-  setCounter(st === 1 ? "PLAY" : st === 2 ? "PAUSE" : st === 3 ? "LOAD" : st === 0 ? "END" : "STOP", t);
-  let live = null;
-  document.querySelectorAll(".jump").forEach(j => { if (Number(j.dataset.at) <= t + .5) live = j; j.classList.remove("on"); });
-  if (live) live.classList.add("on");
-}
-function onState(e) {
-  if (e.data === 0 && $("whole").checked) step(1, true);
-}
-function step(dir, auto) {
-  if (!current || !queue.length) return;
-  const i = queue.findIndex(c => c.id === current.id);
-  const n = queue[i + dir];
-  if (n) play(n, queue);
-  else if (auto) { osd("STOP \u25A0", "END OF TAPE. PICK ANOTHER FROM THE SHELF", "", true); setCounter("STOP", 0); }
-}
-
-/* ---------- wiring ---------- */
-$("prev").onclick = () => step(-1);
-$("next").onclick = () => step(1);
-$("spot").onclick = () => {
-  let d = 0;
-  try { d = player.getDuration(); } catch (e) {}
-  d = d || secs(current.len);
-  if (d) seek(Math.floor(Math.random() * d * .95));
-};
-$("lucky").onclick = () => {
-  const c = CLIPS[Math.floor(Math.random() * CLIPS.length)];
-  setView(c.shelf === "uncut" ? { kind: "uncut" } : { kind: "year", key: c.y });
-  play(c, clipsFor(view));
-};
-$("copy").onclick = () => {
-  const url = location.href.split("#")[0] + "#v=" + current.id;
-  const done = () => $("copy").textContent = "Link copied";
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => prompt("Copy this link", url));
-  else prompt("Copy this link", url);
-};
-let lastView = view;
-$("search").addEventListener("input", e => {
-  const q = e.target.value.trim();
-  if (q) { if (view.kind !== "search") lastView = view; setView({ kind: "search", key: q }, true); }
-  else setView(lastView, true);
-});
-
-window.onYouTubeIframeAPIReady = () => { apiReady = true; };
-(function () { const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s); })();
-
-/* ---------- start ---------- */
-(function () {
-  const total = CLIPS.reduce((a, c) => a + secs(c.len), 0);
-  $("topMeta").textContent = years[0] + " to " + years[years.length - 1] + ". " + CLIPS.length + " clips, more than " + Math.floor(total / 3600) + " hours of tape.";
-  const m = location.hash.match(/v=([\w-]{6,})/);
-  const linked = m && CLIPS.find(c => c.id === m[1]);
-  if (linked) {
-    view = linked.shelf === "uncut" ? { kind: "uncut" } : { kind: "year", key: linked.y };
-    setView(view);
-    $("now").hidden = false;
-    $("nowTitle").textContent = linked.t;
-    $("nowSub").textContent = String(linked.y);
-    osd("VIDEO 1", "SOMEONE SENT YOU \u201C" + linked.t.toUpperCase() + "\u201D. TAP IT IN THE LIST TO PLAY", String(linked.y), true);
-    current = null;
-  } else {
-    setView(view);
-  }
-})();
-</script>
+<script src="js/data.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

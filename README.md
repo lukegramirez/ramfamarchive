@@ -1,22 +1,31 @@
-# Ramirez Family Archive
+# Ramirez family tapes
 
-Static site for browsing digitized family home movies, organized by year and by
-person. Hosted on GitHub Pages.
+A living room for the family's home movies: a TV, a VCR, a shelf of tapes
+(one per year) and a remote. Hosted on GitHub Pages. The videos themselves
+are unlisted YouTube uploads.
 
-## Adding new footage
+## Files
 
-Everything lives in [`js/data.js`](js/data.js). Open that file and follow the
-instructions at the top — in short:
+- `index.html` is the page.
+- `css/style.css` is the room, TV, cabinet and remote.
+- `js/app.js` runs playback, channel mode, memories and people tags.
+- `js/data.js` is the only file to edit when adding footage or people.
 
-1. Upload the digitized video to YouTube and grab its video ID.
-2. Add a new entry to the `VIDEOS` array with the year, title, and video ID.
-3. Add a `clips` entry for each moment worth jumping to, with the timestamp
-   (in seconds) and everyone who appears in it.
+## Adding footage
 
-No other files need to change — the site reads `data.js` and builds the year
-list, person list, and chapter jump points automatically.
+1. Upload the video to YouTube as unlisted and copy its video id.
+2. Add a line to `CLIPS` in `js/data.js` with the year, id, title, length
+   and who is in it.
+3. To add a person, add their name to `PEOPLE` in the same file.
 
-## Local preview
+## Memories and people tags
 
-Just open `index.html` in a browser, or serve the folder with any static
-file server (e.g. `npx serve .`).
+Visitors can pin a memory to a moment in a clip and tag who appears in it.
+These are stored in the shared database set in `BACKEND` at the top of
+`js/data.js`. While `BACKEND` is blank they are saved only in the
+visitor's own browser.
+
+## Previewing
+
+YouTube will not play from a file opened directly. Serve the folder
+(`python3 -m http.server`) or use the live GitHub Pages link.
